@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+    title: API Электронной библиотеки
+    description: API для управления каталогом книг
+    version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8000
+    description: Локальный сервер для разработки
+components:
+    schemas:
+        Book:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    description: Уникальный идентификатор книги
+                    example: 1
+                title:
+                    type: string
+                    description: Название книги
+                    example: "Война и мир"
+                author:
+                    type: string
+                    description: Автор книги
+                    example: "Лев Толстой"
+                year:
+                    type: integer
+                    description: Год публикации
+                    example: 1901
+            required:
+              - id
+              - title
+              - author
+              - year
+paths:
+    /books:
+        get:
+            summary: Получить список всех книг
+            description: Возвращает массив всех книг в библиотеке. Позволяет фильтровать по автору.
+            parameters:
+              - name: author
+                in: query
+                description: Фильтр по автору книги
+                required: false
+                schema:
+                  type: string
+            responses:
+              '200':
+                description: Успешный ответ со списком книг
+                content:
+                  application/json:
+                    schema:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Book'
+              '404':
+                description: Объект не найден
+        post:
+          summary: Добавить новую книгу
+          description: Создает новую запись в библиотеке
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Book'
+          responses:
+            '201':
+              description: Запись успешно добавлена
+    /books/{book_id}:
+      get:
+        summary: Получить книгу по id
+        description: Возвращает информацию о конкретной книге по её уникальному идентификатору
+        parameters:
+          - name: book_id
+            in: path
+            description: ID книги для получения
+            required: true
+            schema:
+              type: integer
+        responses:
+          '200':
+            description: Успешный ответ с данными книги
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Book'
+          '404':
+            description: Книга не найдена
+      put:
+        summary: Изменить данные о книге по айди
+        description: Обновляет информацию о конкретной книге по её уникальному идентификатору
+        parameters:
+          - name: book_id
+            in: path
+            description: ID книги для обновления
+            required: true
+            schema:
+              type: integer
+        requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Book'
+        responses:
+            '201':
+              description: Запись успешно добавлена
+            '404':
+              description: Книга не найдена
+      delete:
+        summary: Удалить данные о книге по айди
+        description: Удаляет запись конкретной книги по её уникальному идентификатору
+        parameters:
+          - name: book_id
+            in: path
+            description: ID книги для удаления
+            required: true
+            schema:
+              type: integer
+        responses:
+          '200':
+            description: Запись успешно удалена
+          
+          '404':
+            description: Объект не найден
